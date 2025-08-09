@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ categoria.nombre }} - Gestor de Tareas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-tag-fill text-primary"></i> {{ categoria.nombre }}
+                </h4>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'editar_categoria' categoria.id %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    <a href="{% url 'eliminar_categoria' categoria.id %}" class="btn btn-outline-danger btn-sm" 
+                       onclick="return confirm('¿Estás seguro? Esto eliminará todas las tareas de esta categoría.')">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6>Tareas en esta categoría:</h6>
+                {% if tareas %}
+                    <div class="list-group">
+                        {% for tarea in tareas %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">
+                                    {% if tarea.completada %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                    {% else %}
+                                        <i class="bi bi-circle text-warning"></i>
+                                    {% endif %}
+                                    {{ tarea.titulo }}
+                                </h6>
+                                {% if tarea.descripcion %}
+                                <p class="mb-1 text-muted">{{ tarea.descripcion|truncatechars:80 }}</p>
+                                {% endif %}
+                                <small class="text-muted">Por {{ tarea.usuario.username }}</small>
+                            </div>
+                            <div>
+                                <a href="{% url 'ver_tarea' tarea.id %}" class="btn btn-outline-info btn-sm">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'editar_tarea' tarea.id %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                        <p class="text-muted mt-2">No hay tareas en esta categoría</p>
+                        <a href="{% url 'crear_tarea' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Crear Tarea
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{% url 'lista_categorias' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver a Categorías
+                </a>
+                <a href="{% url 'crear_tarea' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Nueva Tarea en esta Categoría
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-bar-chart"></i> Estadísticas</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Total de tareas:</span>
+                        <strong>{{ total_tareas }}</strong>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Completadas:</span>
+                        <span class="text-success"><strong>{{ tareas_completadas }}</strong></span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Pendientes:</span>
+                        <span class="text-warning"><strong>{{ tareas_pendientes }}</strong></span>
+                    </div>
+                </div>
+                
+                {% if total_tareas > 0 %}
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar bg-success" role="progressbar" 
+                         style="width: {{ porcentaje_completado }}%" 
+                         aria-valuenow="{{ porcentaje_completado }}" 
+                         aria-valuemin="0" aria-valuemax="100">
+                        {{ porcentaje_completado }}%
+                    </div>
+                </div>
+                <small class="text-muted">Progreso de completado</small>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-lightning"></i> Acciones Rápidas</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'crear_tarea' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle"></i> Nueva Tarea
+                    </a>
+                    <a href="{% url 'crear_categoria' %}" class="btn btn-success btn-sm">
+                        <i class="bi bi-plus-circle"></i> Nueva Categoría
+                    </a>
+                    <a href="{% url 'lista_tareas' %}" class="btn btn-info btn-sm">
+                        <i class="bi bi-list-task"></i> Ver Todas las Tareas
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

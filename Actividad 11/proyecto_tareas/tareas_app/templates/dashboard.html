@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Gestor de Tareas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+            <div class="text-muted">
+                <small><i class="bi bi-info-circle"></i> Panel de información general</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ total_tareas }}</h4>
+                        <p class="card-text">Total Tareas</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-list-task" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ tareas_completadas }}</h4>
+                        <p class="card-text">Completadas</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ tareas_pendientes }}</h4>
+                        <p class="card-text">Pendientes</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-clock" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ total_categorias }}</h4>
+                        <p class="card-text">Categorías</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-tags" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tareas Recientes -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Tareas Recientes</h5>
+                <a href="{% url 'lista_tareas' %}" class="btn btn-sm btn-outline-primary">Ver todas</a>
+            </div>
+            <div class="card-body">
+                {% if tareas %}
+                    <div class="list-group list-group-flush">
+                        {% for tarea in tareas %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">
+                                    {% if tarea.completada %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                    {% else %}
+                                        <i class="bi bi-circle text-warning"></i>
+                                    {% endif %}
+                                    {{ tarea.titulo }}
+                                </h6>
+                                <p class="mb-1 text-muted">{{ tarea.descripcion|truncatechars:100 }}</p>
+                                <small class="text-muted">
+                                    <i class="bi bi-tag"></i> {{ tarea.categoria.nombre }}
+                                    <span class="ms-2">
+                                        <i class="bi bi-person"></i> {{ tarea.usuario.username }}
+                                    </span>
+                                </small>
+                            </div>
+                            <div>
+                                <span class="badge {% if tarea.completada %}bg-success{% else %}bg-warning{% endif %}">
+                                    {% if tarea.completada %}Completada{% else %}Pendiente{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                        <p class="text-muted mt-2">No hay tareas todavía</p>
+                        <p class="text-muted">
+                            <small>Usa las secciones "Tareas" o "Categorías" del menú para gestionar tu contenido</small>
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Resumen de Categorías -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-tags"></i> Categorías</h6>
+                <a href="{% url 'lista_categorias' %}" class="btn btn-sm btn-outline-info">Ver todas</a>
+            </div>
+            <div class="card-body">
+                {% if categorias_resumen %}
+                    {% for categoria in categorias_resumen %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <small class="fw-bold">{{ categoria.nombre }}</small>
+                        </div>
+                        <div>
+                            <small class="text-muted">{{ categoria.cantidad_tareas }} tareas</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">
+                        <small>No hay categorías disponibles</small>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        
+        
+    </div>
+</div>
+{% endblock %}

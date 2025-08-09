@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Tareas - Gestor de Tareas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-list-task"></i> Mis Tareas</h1>
+    <a href="{% url 'crear_tarea' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nueva Tarea
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="categoria" class="form-label">Categoría</label>
+                <select name="categoria" id="categoria" class="form-select">
+                    <option value="">Todas las categorías</option>
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}" {% if request.GET.categoria == categoria.id|stringformat:"s" %}selected{% endif %}>
+                            {{ categoria.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="estado" class="form-label">Estado</label>
+                <select name="estado" id="estado" class="form-select">
+                    <option value="">Todas</option>
+                    <option value="pendiente" {% if request.GET.estado == "pendiente" %}selected{% endif %}>Pendientes</option>
+                    <option value="completada" {% if request.GET.estado == "completada" %}selected{% endif %}>Completadas</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="buscar" class="form-label">Buscar</label>
+                <div class="input-group">
+                    <input type="text" name="buscar" id="buscar" class="form-control" placeholder="Título o descripción..." value="{{ request.GET.buscar }}">
+                    <button class="btn btn-outline-secondary" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Tareas -->
+<div class="row">
+    {% for tarea in tareas %}
+    <div class="col-md-6 col-lg-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title">
+                        {% if tarea.completada %}
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                        {% else %}
+                            <i class="bi bi-circle text-warning"></i>
+                        {% endif %}
+                        {{ tarea.titulo }}
+                    </h5>
+                    <span class="badge bg-primary">{{ tarea.categoria.nombre }}</span>
+                </div>
+                <p class="card-text">{{ tarea.descripcion|truncatechars:100 }}</p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="btn-group w-100" role="group">
+                    <a href="{% url 'ver_tarea' tarea.id %}" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-eye"></i> Ver
+                    </a>
+                    <a href="{% url 'editar_tarea' tarea.id %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    {% if not tarea.completada %}
+                    <a href="{% url 'completar_tarea' tarea.id %}" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-check"></i> Completar
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'eliminar_tarea' tarea.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Estás seguro?')">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+            <h3 class="text-muted mt-3">No hay tareas</h3>
+            <p class="text-muted">Crea tu primera tarea para comenzar</p>
+            <a href="{% url 'crear_tarea' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Crear Tarea
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Paginación -->
+{% if is_paginated %}
+<nav aria-label="Paginación de tareas">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">&laquo; Primera</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+            </li>
+        {% endif %}
+
+        <li class="page-item active">
+            <span class="page-link">
+                Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última &raquo;</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

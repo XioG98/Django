@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tarea.titulo }} - Gestor de Tareas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    {% if tarea.completada %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                    {% else %}
+                        <i class="bi bi-circle text-warning"></i>
+                    {% endif %}
+                    {{ tarea.titulo }}
+                </h4>
+                <span class="badge bg-primary fs-6">{{ tarea.categoria.nombre }}</span>
+            </div>
+            <div class="card-body">
+                {% if tarea.descripcion %}
+                    <h6 class="text-muted">Descripción:</h6>
+                    <p class="card-text">{{ tarea.descripcion|linebreaks }}</p>
+                {% else %}
+                    <p class="text-muted fst-italic">Sin descripción</p>
+                {% endif %}
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-sm-6">
+                        <small class="text-muted">
+                            <i class="bi bi-person"></i> Creada por: {{ tarea.usuario.username }}
+                        </small>
+                    </div>
+                    <div class="col-sm-6 text-end">
+                        <small class="text-muted">
+                            <i class="bi bi-calendar"></i> Estado: 
+                            {% if tarea.completada %}
+                                <span class="text-success">Completada</span>
+                            {% else %}
+                                <span class="text-warning">Pendiente</span>
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="btn-group" role="group">
+                    <a href="{% url 'lista_tareas' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </a>
+                    <a href="{% url 'editar_tarea' tarea.id %}" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    {% if not tarea.completada %}
+                    <a href="{% url 'completar_tarea' tarea.id %}" class="btn btn-outline-success">
+                        <i class="bi bi-check"></i> Marcar como Completada
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'eliminar_tarea' tarea.id %}" class="btn btn-outline-danger" 
+                       onclick="return confirm('¿Estás seguro de que quieres eliminar esta tarea?')">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Información adicional o acciones relacionadas -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> Información</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Categoría:</strong> {{ tarea.categoria.nombre }}</p>
+                <p><strong>Estado:</strong> 
+                    {% if tarea.completada %}
+                        <span class="badge bg-success">Completada</span>
+                    {% else %}
+                        <span class="badge bg-warning">Pendiente</span>
+                    {% endif %}
+                </p>
+                <p><strong>Propietario:</strong> {{ tarea.usuario.username }}</p>
+            </div>
+        </div>
+        
+        <!-- Acciones rápidas -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-lightning"></i> Acciones Rápidas</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if not tarea.completada %}
+                    <a href="{% url 'completar_tarea' tarea.id %}" class="btn btn-success btn-sm">
+                        <i class="bi bi-check"></i> Marcar Completada
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'crear_tarea' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle"></i> Nueva Tarea
+                    </a>
+                    <a href="{% url 'lista_categorias' %}" class="btn btn-info btn-sm">
+                        <i class="bi bi-tags"></i> Ver Categorías
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

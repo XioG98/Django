@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Categorías - Gestor de Tareas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-tags"></i> Categorías</h1>
+    <a href="{% url 'crear_categoria' %}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nueva Categoría
+    </a>
+</div>
+
+<div class="row">
+    {% for categoria in categorias %}
+    <div class="col-md-6 col-lg-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="card-title">
+                        <i class="bi bi-tag-fill text-primary"></i> {{ categoria.nombre }}
+                    </h5>
+                    <span class="badge bg-info">{{ categoria.tareas_count }} tareas</span>
+                </div>
+                <p class="text-muted">
+                    <small>
+                        <i class="bi bi-check-circle"></i> {{ categoria.tareas_completadas }} completadas
+                        | <i class="bi bi-clock"></i> {{ categoria.tareas_pendientes }} pendientes
+                    </small>
+                </p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="btn-group w-100" role="group">
+                    <a href="{% url 'ver_categoria' categoria.id %}" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-eye"></i> Ver
+                    </a>
+                    <a href="{% url 'editar_categoria' categoria.id %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    <a href="{% url 'eliminar_categoria' categoria.id %}" class="btn btn-outline-danger btn-sm" 
+                       onclick="return confirm('¿Estás seguro? Esto eliminará todas las tareas de esta categoría.')">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="bi bi-tags" style="font-size: 4rem; color: #ccc;"></i>
+            <h3 class="text-muted mt-3">No hay categorías</h3>
+            <p class="text-muted">Crea tu primera categoría para organizar tus tareas</p>
+            <a href="{% url 'crear_categoria' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Crear Categoría
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

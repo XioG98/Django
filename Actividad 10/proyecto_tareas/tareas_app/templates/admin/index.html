@@ -1,0 +1,217 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Panel de Control - Gestor de Tareas</h1>
+    
+    <!-- Estadísticas Generales -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h4>{{ total_usuarios }}</h4>
+                    <p>Usuarios Registrados</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h4>{{ total_categorias }}</h4>
+                    <p>Categorías</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h4>{{ total_tareas }}</h4>
+                    <p>Total Tareas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h4>{{ porcentaje_completado }}%</h4>
+                    <p>Completado</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="module">
+                <h2>Categorías más utilizadas</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Categoría</th>
+                            <th>Total Tareas</th>
+                            <th>Completadas</th>
+                            <th>Pendientes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for categoria in categorias_stats %}
+                        <tr>
+                            <td>{{ categoria.nombre }}</td>
+                            <td>{{ categoria.total_tareas }}</td>
+                            <td>{{ categoria.tareas_completadas }}</td>
+                            <td>{{ categoria.tareas_pendientes }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="module">
+                <h2>Usuarios más activos</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Total Tareas</th>
+                            <th>Completadas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios_activos %}
+                        <tr>
+                            <td>{{ usuario.username }}</td>
+                            <td>{{ usuario.total_tareas }}</td>
+                            <td>{{ usuario.tareas_completadas }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Apps disponibles -->
+    {% if app_list %}
+        <div class="row mt-4">
+            {% for app in app_list %}
+                <div class="col-md-6">
+                    <div class="module">
+                        <h2><a href="{{ app.app_url }}" class="section">{{ app.name }}</a></h2>
+                        <table class="table">
+                            {% for model in app.models %}
+                                <tr class="model-{{ model.object_name|lower }}">
+                                    {% if model.admin_url %}
+                                        <td><a href="{{ model.admin_url }}">{{ model.name }}</a></td>
+                                    {% else %}
+                                        <td>{{ model.name }}</td>
+                                    {% endif %}
+
+                                    {% if model.add_url %}
+                                        <td><a href="{{ model.add_url }}" class="addlink">Agregar</a></td>
+                                    {% else %}
+                                        <td>&nbsp;</td>
+                                    {% endif %}
+
+                                    {% if model.admin_url %}
+                                        <td><a href="{{ model.admin_url }}" class="changelink">Cambiar</a></td>
+                                    {% else %}
+                                        <td>&nbsp;</td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No tienes permisos para ver esta página.</p>
+    {% endif %}
+</div>
+
+<style>
+    .card {
+        margin-bottom: 20px;
+        padding: 15px;
+        border-radius: 5px;
+    }
+    .card h4 {
+        font-size: 2rem;
+        margin-bottom: 0;
+    }
+    .card p {
+        margin: 0;
+        font-size: 0.9rem;
+    }
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 -15px;
+    }
+    .col-md-3, .col-md-6 {
+        padding: 0 15px;
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+    .col-md-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+    .mt-4 {
+        margin-top: 1.5rem;
+    }
+    .table {
+        width: 100%;
+        margin-bottom: 1rem;
+        color: #212529;
+        border-collapse: collapse;
+    }
+    .table th,
+    .table td {
+        padding: 0.75rem;
+        vertical-align: top;
+        border-top: 1px solid #dee2e6;
+    }
+    .table thead th {
+        border-bottom: 2px solid #dee2e6;
+    }
+</style>
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+    <div class="module" id="recent-actions-module">
+        <h2>Acciones Recientes</h2>
+        {% load log %}
+        {% get_admin_log 10 as admin_log for_user user %}
+        {% if not admin_log %}
+            <p>No hay acciones recientes.</p>
+        {% else %}
+            <ul class="actionlist">
+                {% for entry in admin_log %}
+                <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+                    {% if entry.is_deletion or not entry.get_admin_url %}
+                        {{ entry.object_repr }}
+                    {% else %}
+                        <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                    {% endif %}
+                    <br />
+                    {% if entry.content_type %}
+                        <span class="mini quiet">{% filter capfirst %}{{ entry.content_type.name }}{% endfilter %}</span>
+                    {% else %}
+                        <span class="mini quiet">{% trans 'Unknown content' %}</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

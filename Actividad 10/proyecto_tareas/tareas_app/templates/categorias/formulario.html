@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if categoria %}Editar{% else %}Crear{% endif %} Categoría - Gestor de Tareas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-{% if categoria %}pencil{% else %}plus-circle{% endif %}"></i>
+                    {% if categoria %}Editar Categoría{% else %}Nueva Categoría{% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre de la Categoría *</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" 
+                               value="{% if categoria %}{{ categoria.nombre }}{% endif %}" 
+                               placeholder="Ej: Trabajo, Personal, Estudios..." required>
+                        <div class="form-text">
+                            Ingresa un nombre descriptivo para esta categoría
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'lista_categorias' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-save"></i> 
+                            {% if categoria %}Actualizar{% else %}Crear{% endif %} Categoría
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% if categoria %}
+        <!-- Información adicional para edición -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> Información</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Tareas asociadas:</strong> {{ categoria.tarea_set.count }}</p>
+                <p><strong>Tareas completadas:</strong> {{ categoria.tarea_set.filter:completada=True|length }}</p>
+                <p><strong>Tareas pendientes:</strong> {{ categoria.tarea_set.filter:completada=False|length }}</p>
+                
+                {% if categoria.tarea_set.count > 0 %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Atención:</strong> Esta categoría tiene tareas asociadas. 
+                    Si la eliminas, también se eliminarán todas sus tareas.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
